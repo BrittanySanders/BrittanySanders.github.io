@@ -4,538 +4,213 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مقایسه سود سپرده بانکی، طلا و تتر</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-base: #070b14;
-      --bg-surface: #0f1626;
-      --bg-card: #131c31;
-      --bg-card-hover: #18233d;
-      --bg-input: #0a101d;
-      --border: rgba(148, 163, 184, 0.14);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-
-      --bank: #3b82f6;
-      --bank-soft: rgba(59, 130, 246, 0.14);
-      --bank-border: rgba(59, 130, 246, 0.35);
-
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --gold-border: rgba(245, 158, 11, 0.35);
-
-      --tether: #10b981;
-      --tether-soft: rgba(16, 185, 129, 0.14);
-      --tether-border: rgba(16, 185, 129, 0.35);
-
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.14);
-
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --shadow-card: 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+      --bg: #090d16; --card: #111827; --border: #1f2937; --text: #f3f4f6;
+      --muted: #9ca3af; --bank: #3b82f6; --gold: #f59e0b; --tether: #10b981;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', system-ui, sans-serif; }
+    body { background: radial-gradient(circle at top right, #17255444, transparent 45%), var(--bg); color: var(--text); min-height: 100vh; padding: 20px 14px; line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    h1 { font-size: clamp(1.2rem, 3vw, 1.6rem); font-weight: 800; }
+    .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn { background: #1f2937; color: var(--text); border: 1px solid #374151; padding: 6px 12px; border-radius: 10px; cursor: pointer; font-size: .82rem; transition: .2s; }
+    .btn:hover, .btn.active { background: #2563eb; border-color: #3b82f6; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; box-shadow: 0 10px 30px #0004; }
+    .field { margin-bottom: 14px; }
+    .field label { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+    .field label b { color: var(--text); font-weight: 700; }
+    input[type="number"], input[type="range"] { width: 100%; }
+    input[type="number"] { background: #0b1120; border: 1px solid #374151; color: var(--text); padding: 9px 12px; border-radius: 10px; font-size: .95rem; outline: none; }
+    input[type="number"]:focus { border-color: var(--bank); }
+    input[type="range"] { accent-color: #3b82f6; margin-top: 6px; cursor: pointer; }
+    .toggle { display: flex; align-items: center; justify-content: space-between; font-size: .85rem; color: var(--muted); padding-top: 6px; border-top: 1px solid var(--border); }
+    .toggle input { width: 18px; height: 18px; accent-color: var(--bank); cursor: pointer; }
+    .results { display: grid; gap: 14px; }
+    .cards-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 600px) { .cards-3 { grid-template-columns: 1fr; } }
+    .res-card { background: #0d1424; border: 1px solid var(--border); border-radius: 14px; padding: 14px; position: relative; transition: .2s; }
+    .res-card.winner { border-color: #fbbf24; box-shadow: 0 0 0 1px #fbbf2444, 0 8px 24px #fbbf2418; }
+    .badge { position: absolute; top: 10px; left: 10px; font-size: .7rem; background: #fbbf2422; color: #fbbf24; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+    .asset-name { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: .95rem; margin-bottom: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .val { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+    .sub { font-size: .8rem; color: var(--muted); }
+    .profit { color: #34d399; font-weight: 600; }
+    .bars { display: grid; gap: 12px; margin-top: 6px; }
+    .bar-row { display: grid; gap: 5px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: .84rem; }
+    .track { height: 12px; background: #0b1120; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .fill { height: 100%; border-radius: 99px; transition: width .35s ease; }
+    .note { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ماشین‌حساب مقایسه سپرده بانکی، طلا و تتر</h1>
+        <p style="font-size:.84rem;color:var(--muted)">محاسبه بازده اسمی و سود خالص بر اساس سناریوهای رشد سالانه</p>
+      </div>
+      <div class="presets">
+        <button class="btn" data-preset="low">سناریوی محافظه‌کارانه</button>
+        <button class="btn active" data-preset="mid">سناریوی متعادل</button>
+        <button class="btn" data-preset="high">سناریوی تورمی</button>
+      </div>
+    </header>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <div class="grid">
+      <section class="card">
+        <div class="field">
+          <label>سرمایه اولیه (تومان) <b id="capText"></b></label>
+          <input type="number" id="capital" value="100000000" min="1000000" step="5000000" />
+        </div>
+        <div class="field">
+          <label>مدت سرمایه‌گذاری <b id="monthsText">۱۲ ماه</b></label>
+          <input type="range" id="months" min="1" max="60" value="12" />
+        </div>
+        <div class="field">
+          <label>سود سالانه سپرده بانکی <b id="bankRateText">۲۳٪</b></label>
+          <input type="range" id="bankRate" min="5" max="45" step="0.5" value="23" />
+        </div>
+        <div class="field">
+          <label>رشد سالانه احتمالی طلا <b id="goldRateText">۳۸٪</b></label>
+          <input type="range" id="goldRate" min="-10" max="120" step="1" value="38" />
+        </div>
+        <div class="field">
+          <label>رشد سالانه احتمالی تتر (دلار) <b id="tetherRateText">۳۲٪</b></label>
+          <input type="range" id="tetherRate" min="-10" max="120" step="1" value="32" />
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label>تورم سالانه مورد انتظار (اختیاری) <b id="infText">۳۵٪</b></label>
+          <input type="range" id="infRate" min="0" max="100" step="1" value="35" />
+        </div>
+        <label class="toggle">
+          <span>سود مرکب بانکی (سرمایه‌گذاری مجدد سود ماهانه)</span>
+          <input type="checkbox" id="compound" checked />
+        </label>
+      </section>
 
-    html {
-      font-size: 16px;
-      scroll-behavior: smooth;
-    }
+      <section class="results">
+        <div class="cards-3" id="cards"></div>
 
-    body {
-      font-family: "Vazirmatn", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 85% 8%, rgba(59, 130, 246, 0.12), transparent 34%),
-        radial-gradient(circle at 12% 18%, rgba(245, 158, 11, 0.10), transparent 32%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.08), transparent 40%);
-      color: var(--text-primary);
-      line-height: 1.65;
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <strong style="font-size:.95rem">مقایسه ارزش نهایی سرمایه</strong>
+            <span id="diffLabel" style="font-size:.8rem;color:#fbbf24"></span>
+          </div>
+          <div class="bars" id="bars"></div>
+        </div>
 
-    .container {
-      max-width: 1360px;
-      margin: 0 auto;
-      padding: 24px 18px 56px;
-    }
+        <div class="card" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.85rem">
+          <span>ارزش حفظ‌شده در برابر تورم (<b id="infPeriod"></b>): <b id="infTarget"></b></span>
+          <span id="realWinner" style="color:#34d399;font-weight:700"></span>
+        </div>
+      </section>
+    </div>
+    <p class="note">توجه: نرخ‌های طلا و تتر برآورد سناریوی شما هستند و این ابزار صرفاً جنبه محاسباتی و آموزشی دارد.</p>
+  </div>
 
-    /* Header */
-    .header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      padding: 18px 22px;
-      background: linear-gradient(135deg, rgba(19, 28, 49, 0.9), rgba(15, 22, 38, 0.85));
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      backdrop-filter: blur(12px);
-      box-shadow: var(--shadow-card);
-    }
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = (n) => Math.round(n).toLocaleString('fa-IR');
+    const presets = {
+      low:  { bank: 23, gold: 22, tether: 18, inf: 25 },
+      mid:  { bank: 23, gold: 38, tether: 32, inf: 35 },
+      high: { bank: 24, gold: 65, tether: 55, inf: 50 }
+    };
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    const inputs = ['capital', 'months', 'bankRate', 'goldRate', 'tetherRate', 'infRate', 'compound'];
+    inputs.forEach(id => $(id).addEventListener('input', render));
 
-    .brand-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--bank), var(--tether));
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
-    }
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = presets[btn.dataset.preset];
+        $('bankRate').value = p.bank;
+        $('goldRate').value = p.gold;
+        $('tetherRate').value = p.tether;
+        $('infRate').value = p.inf;
+        render();
+      });
+    });
 
-    .brand-icon svg {
-      width: 26px;
-      height: 26px;
-      color: #fff;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .scenarios-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .scenario-label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-left: 4px;
-    }
-
-    .pill-btn {
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 7px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .pill-btn:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
-      background: var(--bg-card-hover);
-    }
-
-    .pill-btn.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.22));
-      border-color: rgba(59, 130, 246, 0.55);
-      color: #fff;
-    }
-
-    /* Main Grid */
-    .layout {
-      display: grid;
-      grid-template-columns: 390px minmax(0, 1fr);
-      gap: 22px;
-      align-items: start;
-    }
-
-    @media (max-width: 1080px) {
-      .layout {
-        grid-template-columns: 1fr;
+    function calcGrowth(cap, annualPct, months, isBank, compound) {
+      const r = annualPct / 100;
+      if (isBank) {
+        return compound ? cap * Math.pow(1 + r / 12, months) : cap * (1 + r * (months / 12));
       }
+      return cap * Math.pow(1 + r, months / 12);
     }
 
-    /* Cards & Panels */
-    .panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 20px;
-      box-shadow: var(--shadow-card);
+    function render() {
+      const cap = Math.max(0, Number($('capital').value) || 0);
+      const m = Number($('months').value);
+      const bR = Number($('bankRate').value);
+      const gR = Number($('goldRate').value);
+      const tR = Number($('tetherRate').value);
+      const iR = Number($('infRate').value);
+      const comp = $('compound').checked;
+
+      $('capText').textContent = (cap / 1e6).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' میلیون';
+      $('monthsText').textContent = m.toLocaleString('fa-IR') + ' ماه';
+      $('bankRateText').textContent = bR.toLocaleString('fa-IR') + '٪';
+      $('goldRateText').textContent = gR.toLocaleString('fa-IR') + '٪';
+      $('tetherRateText').textContent = tR.toLocaleString('fa-IR') + '٪';
+      $('infText').textContent = iR.toLocaleString('fa-IR') + '٪';
+
+      const items = [
+        { key: 'bank', name: 'سپرده بانکی', color: 'var(--bank)', final: calcGrowth(cap, bR, m, true, comp) },
+        { key: 'gold', name: 'طلا و سکه', color: 'var(--gold)', final: calcGrowth(cap, gR, m, false, true) },
+        { key: 'tether', name: 'تتر (دلار)', color: 'var(--tether)', final: calcGrowth(cap, tR, m, false, true) }
+      ].map(x => ({
+        ...x,
+        profit: x.final - cap,
+        roi: cap > 0 ? ((x.final - cap) / cap) * 100 : 0
+      }));
+
+      const maxVal = Math.max(...items.map(i => i.final), 1);
+      const sorted = [...items].sort((a, b) => b.final - a.final);
+      const winner = sorted[0];
+
+      $('cards').innerHTML = items.map(item => `
+        <div class="res-card ${item.key === winner.key && cap > 0 ? 'winner' : ''}">
+          ${item.key === winner.key && cap > 0 ? '<span class="badge">بهترین بازده</span>' : ''}
+          <div class="asset-name"><span class="dot" style="background:${item.color}"></span>${item.name}</div>
+          <div class="val">${fmt(item.final)} <small style="font-size:.7rem;color:var(--muted)">تومان</small></div>
+          <div class="sub">سود خالص: <span class="profit" style="color:${item.profit >= 0 ? '#34d399' : '#f87171'}">${item.profit >= 0 ? '+' : ''}${fmt(item.profit)}</span></div>
+          <div class="sub">بازده کل دوره: <b>${item.roi.toFixed(1).replace('.', '/')}٪</b></div>
+        </div>
+      `).join('');
+
+      $('bars').innerHTML = items.map(item => `
+        <div class="bar-row">
+          <div class="bar-head">
+            <span>${item.name}</span>
+            <b>${fmt(item.final)} تومان</b>
+          </div>
+          <div class="track"><div class="fill" style="width:${(item.final / maxVal) * 100}%;background:${item.color}"></div></div>
+        </div>
+      `).join('');
+
+      const diff = sorted[0].final - sorted[1].final;
+      $('diffLabel').textContent = cap > 0 ? `برتری ${sorted[0].name}: +${fmt(diff)} تومان` : '';
+
+      const infTarget = calcGrowth(cap, iR, m, false, true);
+      $('infPeriod').textContent = m.toLocaleString('fa-IR') + ' ماه';
+      $('infTarget').textContent = fmt(infTarget) + ' تومان';
+      const beatCount = items.filter(i => i.final >= infTarget).length;
+      $('realWinner').textContent = beatCount > 0
+        ? `${beatCount.toLocaleString('fa-IR')} گزینه از تورم جلوتر است`
+        : 'هیچ گزینه‌ای تورم را پوشش نداد';
     }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .panel-title {
-      font-size: 1rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Input Groups */
-    .controls-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .input-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 15px;
-      transition: border-color 0.2s ease;
-    }
-
-    .input-card:focus-within {
-      border-color: var(--border-strong);
-    }
-
-    .input-card.bank-card { border-right: 3px solid var(--bank); }
-    .input-card.gold-card { border-right: 3px solid var(--gold); }
-    .input-card.tether-card { border-right: 3px solid var(--tether); }
-    .input-card.inflation-card { border-right: 3px solid var(--danger); }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .card-head-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.94rem;
-      font-weight: 700;
-    }
-
-    .dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-    }
-
-    .dot-bank { background: var(--bank); box-shadow: 0 0 10px var(--bank); }
-    .dot-gold { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-    .dot-tether { background: var(--tether); box-shadow: 0 0 10px var(--tether); }
-    .dot-danger { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
-
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field:last-child {
-      margin-bottom: 0;
-    }
-
-    .field-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-      gap: 8px;
-    }
-
-    .field-val-badge {
-      font-weight: 700;
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-    }
-
-    .input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .text-input {
-      width: 100%;
-      font-family: inherit;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      padding-left: 58px;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      direction: ltr;
-      text-align: right;
-    }
-
-    .text-input:focus {
-      border-color: var(--bank);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-    }
-
-    .input-unit {
-      position: absolute;
-      left: 12px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    .human-readable {
-      font-size: 0.76rem;
-      color: var(--tether);
-      margin-top: 5px;
-      min-height: 18px;
-    }
-
-    .preset-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .chip {
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.03);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .chip:hover {
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--text-primary);
-    }
-
-    .chip.active {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(59, 130, 246, 0.5);
-      color: #fff;
-    }
-
-    /* Range Slider */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      background: #1e293b;
-      border-radius: 999px;
-      outline: none;
-      margin: 6px 0 2px;
-      cursor: pointer;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid var(--bank);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
-    }
-
-    input[type="range"].range-gold::-webkit-slider-thumb { border-color: var(--gold); }
-    input[type="range"].range-tether::-webkit-slider-thumb { border-color: var(--tether); }
-    input[type="range"].range-danger::-webkit-slider-thumb { border-color: var(--danger); }
-
-    .two-col-mini {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* Segmented Control */
-    .segmented {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg-input);
-      padding: 4px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      gap: 4px;
-    }
-
-    .seg-btn {
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 6px 8px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .seg-btn.active {
-      background: var(--bank-soft);
-      color: #93c5fd;
-      box-shadow: inset 0 0 0 1px var(--bank-border);
-    }
-
-    /* Results Column */
-    .results-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    /* Winner Banner */
-    .winner-banner {
-      position: relative;
-      overflow: hidden;
-      border-radius: var(--radius-lg);
-      padding: 20px 22px;
-      border: 1px solid var(--border);
-      background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), rgba(19, 28, 49, 0.95) 60%);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .winner-banner.theme-bank {
-      background: linear-gradient(120deg, rgba(59, 130, 246, 0.18), rgba(19, 28, 49, 0.95) 60%);
-      border-color: var(--bank-border);
-    }
-    .winner-banner.theme-gold {
-      background: linear-gradient(120deg, rgba(245, 158, 11, 0.18), rgba(19, 28, 49, 0.95) 60%);
-      border-color: var(--gold-border);
-    }
-    .winner-banner.theme-tether {
-      background: linear-gradient(120deg, rgba(16, 185, 129, 0.18), rgba(19, 28, 49, 0.95) 60%);
-      border-color: var(--tether-border);
-    }
-
-    .winner-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      margin-bottom: 8px;
-    }
-
-    .winner-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .winner-desc {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    .winner-stat {
-      text-align: left;
-      background: rgba(7, 11, 20, 0.55);
-      border: 1px solid var(--border);
-      padding: 12px 16px;
-      border-radius: var(--radius-md);
-      min-width: 210px;
-    }
-
-    .winner-stat-label {
-      font-size: 0.76rem;
-      color: var(--text-secondary);
-    }
-
-    .winner-stat-val {
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin-top: 2px;
-    }
-
-    /* Asset Cards Grid */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    @media (max-width: 820px) {
-      .cards-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .asset-card {
-      position: relative;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-      box-shadow: var(--shadow-card);
-    }
-
-    .asset-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .asset-card.is-winner.bank { border-color: var(--bank); box-shadow: 0 0 0 1px var(--bank-border), var(--shadow-card); }
-    .asset-card.is-winner.gold { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold-border), var(--shadow-card); }
-    .asset-card.is-winner.tether { border-color: var(--tether); box-shadow: 0 0 0 1px var(--tether-border), var(--shadow-card); }
-
-    .asset-top {
-      display: flex;
-      align-items: center;
-      justify-content: space
+    render();
+  </script>
+</body>
 </html>
